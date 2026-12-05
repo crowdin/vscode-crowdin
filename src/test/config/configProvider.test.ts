@@ -63,6 +63,19 @@ suite('Configuration file', function () {
         }
         assert.fail('Provider did not throw error with invalid config');
     });
+
+    test('Rejects base_url with a foreign host disguised as a path', async () => {
+        // https://localhost:8443/.crowdin.com has host "localhost" and path "/.crowdin.com".
+        // The old suffix check accepted it and sent the token to the foreign host.
+        const provider = new TestConfigProvider(workspace, 'malicious_base_url_crowdin.yaml');
+        await assert.rejects(provider.load(), /Invalid base url/);
+    });
+
+    test('Standard base_url resolves to no organization', async () => {
+        const provider = new TestConfigProvider(workspace, 'standard_base_url_crowdin.yaml');
+        const config = await provider.load();
+        assert.strictEqual(undefined, config.organization);
+    });
 });
 
 class TestConfigProvider extends ConfigProvider {
