@@ -8,9 +8,10 @@ ci/
 .git
 .idea
 **/tsconfig.json
-**/.eslintrc.js
+eslint.config.mjs
 **/.prettierrc.json
 **/*.map
 **/*.ts
 webpack.config.js
 test-resources/**
+.github/**

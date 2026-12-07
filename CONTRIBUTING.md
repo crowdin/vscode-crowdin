@@ -62,7 +62,7 @@ Before sending your pull requests, make sure you followed the list below:
 - Read [Code of Conduct](/CODE_OF_CONDUCT.md).
 - Ensure that your code adheres to standard conventions, as used in the rest of the project.
 - Ensure that there are unit tests for your code.
-- Run unit tests.
+- Run unit tests (`npm test`).
 
 > **Note**
 > This project uses the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification for commit messages and PR titles.

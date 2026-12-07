@@ -1,6 +1,5 @@
-import * as glob from 'glob';
+import { glob } from 'glob';
 import * as path from 'path';
-import * as util from 'util';
 import * as vscode from 'vscode';
 import { CrowdinClient } from '../../../client/crowdinClient';
 import { ConfigModel } from '../../../config/configModel';
@@ -10,7 +9,14 @@ import { SourceFiles } from '../../../model/sourceFiles';
 import { ContextValue } from '../contextValue';
 import { FilesTreeItem } from './filesTreeItem';
 
-const asyncGlob = util.promisify(glob);
+/**
+ * Finds files matching a source pattern. Patterns starting with `/` are resolved against `root`.
+ * Results are sorted and backslashes in patterns are path separators on Windows, as in glob v7.
+ */
+async function findSourceFiles(pattern: string, root: string): Promise<string[]> {
+    const files = await glob(pattern, { root, windowsPathsNoEscape: process.platform === 'win32' });
+    return files.sort();
+}
 
 export class FilesTreeBuilder {
     static async buildSubTree(
@@ -59,7 +65,7 @@ export class FilesTreeBuilder {
         let matrix: Array<Map<string, [string | undefined, string, boolean, FileModel]>> = [];
         const root = !!config.basePath ? path.join(workspace.uri.fsPath, config.basePath) : workspace.uri.fsPath;
         const promises = config.files.map(async (f) => {
-            let foundFiles = await asyncGlob(f.source, { root: root });
+            let foundFiles = await findSourceFiles(f.source, root);
             foundFiles
                 .map((e) => path.relative(workspace.uri.fsPath, e))
                 .forEach((filePath) => {
@@ -94,7 +100,7 @@ export class FilesTreeBuilder {
     ): Promise<FilesTreeItem> {
         const root = !!config.basePath ? path.join(workspace.uri.fsPath, config.basePath) : workspace.uri.fsPath;
         const promises = config.files.map(async (f) => {
-            let foundFiles = await asyncGlob(f.source, { root: root });
+            let foundFiles = await findSourceFiles(f.source, root);
             const sourceFiles: SourceFiles = {
                 files: foundFiles,
                 sourcePattern: f.source,

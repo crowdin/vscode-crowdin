@@ -79,7 +79,10 @@ suite('Configuration file', function () {
 });
 
 class TestConfigProvider extends ConfigProvider {
-    constructor(public readonly workspace: vscode.WorkspaceFolder, private readonly file: string) {
+    constructor(
+        public readonly workspace: vscode.WorkspaceFolder,
+        private readonly file: string
+    ) {
         super(workspace);
     }
 
