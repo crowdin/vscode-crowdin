@@ -2,7 +2,6 @@ import Crowdin, { Credentials, ProjectsGroupsModel, SourceFilesModel } from '@cr
 import * as AdmZip from 'adm-zip';
 import axios from 'axios';
 import * as fs from 'fs';
-import * as https from 'https';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ConfigModel } from '../config/configModel';
@@ -11,8 +10,6 @@ import { Constants } from '../constants';
 import { SourceFiles } from '../model/sourceFiles';
 import { ErrorHandler } from '../util/errorHandler';
 import { PathUtil } from '../util/pathUtil';
-
-https.globalAgent.options.rejectUnauthorized = false;
 
 export class CrowdinClient {
     readonly crowdin: Crowdin;

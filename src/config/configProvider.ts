@@ -136,19 +136,7 @@ export class ConfigProvider {
         let organization: string | undefined = oauthCreds?.organization;
         const baseUrl: string | undefined = this.getOrEnv(config, 'base_url', 'base_url_env');
         if (!!baseUrl) {
-            if (
-                (baseUrl.endsWith('.crowdin.com') || baseUrl.endsWith('.crowdin.com/')) &&
-                baseUrl.startsWith('https://')
-            ) {
-                //enterprise
-                organization = baseUrl.substring(8).split('.crowdin.com')[0];
-            } else if (baseUrl.startsWith('https://crowdin.com')) {
-                //standard
-                organization = undefined;
-            } else {
-                //unknown url
-                throw new Error(`Invalid base url in ${this.workspace.name}`);
-            }
+            organization = this.resolveOrganization(baseUrl);
         }
         return {
             configPath: filePath,
@@ -180,6 +168,50 @@ export class ConfigProvider {
 
     private isEmpty(prop: string): boolean {
         return !prop || prop.length === 0;
+    }
+
+    /**
+     * Validates the configured base_url and derives the organization from it.
+     *
+     * The URL is parsed with the WHATWG URL parser instead of being matched as a raw
+     * string, so the real host is checked. This prevents tricks such as
+     * "https://attacker.example/.crowdin.com" (host attacker.example, path /.crowdin.com)
+     * from passing the check and causing the Bearer token to be sent to a foreign host.
+     *
+     * Returns the organization sub-domain for Crowdin Enterprise, or undefined for the
+     * standard crowdin.com host. Throws for anything else.
+     */
+    private resolveOrganization(baseUrl: string): string | undefined {
+        let url: URL;
+        try {
+            url = new URL(baseUrl);
+        } catch {
+            throw new Error(`Invalid base url in ${this.workspace.name}`);
+        }
+        const emptyPath = url.pathname === '' || url.pathname === '/';
+        if (
+            url.protocol !== 'https:' ||
+            !!url.username ||
+            !!url.password ||
+            !!url.port ||
+            !!url.search ||
+            !!url.hash ||
+            !emptyPath
+        ) {
+            throw new Error(`Invalid base url in ${this.workspace.name}`);
+        }
+        const suffix = '.crowdin.com';
+        const host = url.hostname.toLowerCase();
+        if (host === 'crowdin.com') {
+            //standard
+            return undefined;
+        }
+        if (host.endsWith(suffix) && /^[a-z0-9.-]+$/.test(host)) {
+            //enterprise - organization is the sub-domain before .crowdin.com (original case preserved)
+            const configuredHost = baseUrl.substring(baseUrl.indexOf('://') + 3).split('/')[0];
+            return configuredHost.substring(0, configuredHost.toLowerCase().lastIndexOf(suffix));
+        }
+        throw new Error(`Invalid base url in ${this.workspace.name}`);
     }
 
     private getOrEnv(obj: any, key: string, envKey: string): string | undefined {

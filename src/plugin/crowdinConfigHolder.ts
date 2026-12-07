@@ -34,10 +34,19 @@ export class CrowdinConfigHolder {
     }
 
     initialize() {
+        //re-run once the user grants trust (the extension is not active in untrusted workspaces)
+        vscode.workspace.onDidGrantWorkspaceTrust(() => this.reload());
         this.initializer = this.load();
     }
 
     async load() {
+        //Never read workspace crowdin.yml or contact the Crowdin API until the user has
+        //explicitly trusted the workspace. Opening a folder with a crafted crowdin.yml must
+        //not be enough to trigger a credentialed request.
+        if (!vscode.workspace.isTrusted) {
+            this.configurationToWorkspace.clear();
+            return;
+        }
         const workspaceFolders = vscode.workspace.workspaceFolders || [];
         let configFiles: string[] = [];
         this.configurationToWorkspace.clear();
