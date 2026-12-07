@@ -1,4 +1,4 @@
-import { v4 as uuid } from 'uuid';
+import { randomUUID } from 'crypto';
 import * as vscode from 'vscode';
 import { AUTH_TYPE, CLIENT_ID, SCOPES } from './constants';
 import { CrowdinToken, buildToken, getClient, isExpired } from './crowdin';
@@ -19,8 +19,7 @@ export class CrowdinAuthenticationProvider implements vscode.AuthenticationProvi
         new vscode.EventEmitter<vscode.AuthenticationProviderAuthenticationSessionsChangeEvent>();
     private _disposable: vscode.Disposable;
     private _codeExchangePromise:
-        | { promise: Promise<CrowdinToken>; cancel: vscode.EventEmitter<void>; id: string }
-        | undefined;
+        { promise: Promise<CrowdinToken>; cancel: vscode.EventEmitter<void>; id: string } | undefined;
     private _uriHandler = new UriEventHandler();
 
     constructor(private readonly context: vscode.ExtensionContext) {
@@ -87,7 +86,7 @@ export class CrowdinAuthenticationProvider implements vscode.AuthenticationProvi
             const user = await client.usersApi.getAuthenticatedUser();
 
             const session: vscode.AuthenticationSession = {
-                id: uuid(),
+                id: randomUUID(),
                 accessToken: JSON.stringify(token),
                 account: {
                     label: user.data.username,
@@ -148,7 +147,7 @@ export class CrowdinAuthenticationProvider implements vscode.AuthenticationProvi
                 cancellable: true,
             },
             async (_, token) => {
-                const stateId = uuid();
+                const stateId = randomUUID();
 
                 const searchParams = new URLSearchParams([
                     ['client_id', CLIENT_ID],

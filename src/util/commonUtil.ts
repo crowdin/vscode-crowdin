@@ -24,7 +24,7 @@ export class CommonUtil {
                         ({
                             label: e.name,
                             detail: e.index.toString(),
-                        } as vscode.QuickPickItem)
+                        }) as vscode.QuickPickItem
                 ),
                 {
                     canPickMany: false,

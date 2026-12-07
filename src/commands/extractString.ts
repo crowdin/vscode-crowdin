@@ -89,7 +89,7 @@ async function addString() {
                         label: e.name,
                         description: e.path,
                         detail: e.id.toString(),
-                    } as vscode.QuickPickItem)
+                    }) as vscode.QuickPickItem
             ),
             {
                 canPickMany: false,

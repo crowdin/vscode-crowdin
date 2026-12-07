@@ -1,5 +1,5 @@
 import Crowdin, { Credentials, ProjectsGroupsModel, SourceFilesModel } from '@crowdin/crowdin-api-client';
-import * as AdmZip from 'adm-zip';
+import AdmZip from 'adm-zip';
 import axios from 'axios';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -17,7 +17,11 @@ export class CrowdinClient {
     readonly projectId: number;
     readonly branch?: string;
 
-    constructor(readonly docUri: vscode.Uri, readonly config: ConfigModel, readonly stringsBased?: boolean) {
+    constructor(
+        readonly docUri: vscode.Uri,
+        readonly config: ConfigModel,
+        readonly stringsBased?: boolean
+    ) {
         this.projectId = config.projectId;
         this.branch = config.branch;
         const credentials: Credentials = {
@@ -261,7 +265,7 @@ export class CrowdinClient {
         let languageMapping: ProjectsGroupsModel.LanguageMapping = {};
         if (this.isProjectSettings(projectResp.data)) {
             languageMapping = projectResp.data.languageMapping;
-            if (projectResp.data.inContext) {
+            if (projectResp.data.inContext && projectResp.data.inContextPseudoLanguageId) {
                 languageIds.push(projectResp.data.inContextPseudoLanguageId);
             }
         }

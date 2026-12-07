@@ -23,7 +23,10 @@ export class TreeProvider implements vscode.TreeDataProvider<TreeItem> {
 
     private showWelcomeMessage = true;
 
-    constructor(readonly configHolder: CrowdinConfigHolder, readonly isDownload: boolean) {}
+    constructor(
+        readonly configHolder: CrowdinConfigHolder,
+        readonly isDownload: boolean
+    ) {}
 
     /**
      * Download translations

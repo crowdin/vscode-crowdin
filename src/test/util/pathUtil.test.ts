@@ -49,6 +49,7 @@ suite('PathUtil', function () {
             twoLettersCode: 'es',
             threeLettersCode: 'spa',
             locale: 'es-ES',
+            bcp47Code: 'es-ES',
             androidCode: 'es-rES',
             osxCode: 'es.lproj',
             osxLocale: 'es',

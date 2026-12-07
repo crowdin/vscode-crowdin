@@ -7,38 +7,38 @@ on:
 env:
   CLIENT_ID: ${{ secrets.CLIENT_ID }} # OAuth app client id
 
+permissions:
+  contents: write # upload the VSIX to the release
+
 jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org/
+          node-version: 24.x
 
-      - name: npm install and build VSIX
-        run: |
-          npm install
-          npm install -g vsce
-          vsce package
+      - name: Install dependencies
+        run: npm ci
 
-      - name: Prepublish
-        run: npm run vscode:prepublish
+      - name: Build VSIX
+        run: npx vsce package
 
       - name: Save logs in case of error
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: logs
-          path: /Users/runner/work/.npm/_logs/*.log
+          path: ~/.npm/_logs/*.log
 
       - name: Publish
-        if: success()
-        run: vsce publish -p ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        run: npx vsce publish --packagePath vscode-crowdin-*.vsix
+        env:
+          VSCE_PAT: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
 
       - name: Upload asset
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: vscode-crowdin-*.vsix

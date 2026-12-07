@@ -31,7 +31,7 @@ export async function selectProject() {
                     label: e.data.name,
                     description: e.data.description,
                     detail: e.data.id.toString(),
-                } as vscode.QuickPickItem)
+                }) as vscode.QuickPickItem
         ),
         {
             canPickMany: false,
