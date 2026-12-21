@@ -9,10 +9,12 @@ env:
 
 permissions:
   contents: write # upload the VSIX to the release
+  id-token: write # trusted publishing: the job's OIDC token is exchanged for a short-lived Marketplace token
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v7
 
@@ -34,9 +36,7 @@ jobs:
           path: ~/.npm/_logs/*.log
 
       - name: Publish
-        run: npx vsce publish --packagePath vscode-crowdin-*.vsix
-        env:
-          VSCE_PAT: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        run: npx vsce publish --oidc --packagePath vscode-crowdin-*.vsix
 
       - name: Upload asset
         uses: softprops/action-gh-release@v3
