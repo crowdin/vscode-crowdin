@@ -67,6 +67,51 @@ suite('PathUtil', function () {
         assert.strictEqual(newTranslation, '/%original_path%/%file_name%.es.%file_extension%');
     });
 
+    test('Replace repeated file dependent placeholders', async () => {
+        const source = '/src/**/*.json';
+        const translation = '/%file_name%/%file_name%.%file_extension%.%file_extension%';
+        const fsPath = path.join('d:', 'temp', 'testing', 'project', 'src', 'app$$1.json');
+        const basePath = path.join('d:', 'temp', 'testing', 'project');
+        const newTranslation = PathUtil.replaceFileDependentPlaceholders(translation, fsPath, source, basePath);
+        assert.strictEqual(newTranslation, '/app$$1/app$$1.json.json');
+    });
+
+    test('Replace repeated language dependent placeholders', async () => {
+        const language: LanguagesModel.Language = {
+            id: 'sr-Cyrl',
+            name: 'Serbian (Cyrillic)',
+            editorCode: 'sr',
+            twoLettersCode: 'sr',
+            threeLettersCode: 'srp',
+            locale: 'sr-Cyrl-RS',
+            bcp47Code: 'sr-Cyrl-RS',
+            androidCode: 'b+sr+Cyrl+RS',
+            osxCode: 'sr-Cyrl.lproj',
+            osxLocale: 'sr_Cyrl',
+            pluralCategoryNames: [],
+            pluralRules: '(n != 1)',
+            pluralExamples: [],
+            textDirection: 'ltr',
+            dialectOf: '',
+        };
+        const translation =
+            '/locales/%two_letters_code%/app.%two_letters_code%.%locale%.%locale%.%locale_with_underscore%.json';
+        const newTranslation = PathUtil.replaceLanguageDependentPlaceholders(
+            translation,
+            language,
+            {} as ProjectsGroupsModel.LanguageMappingEntity
+        );
+        assert.strictEqual(newTranslation, '/locales/sr/app.sr.sr-Cyrl-RS.sr-Cyrl-RS.sr_Cyrl_RS.json');
+        assert.strictEqual(
+            PathUtil.replaceLanguageDependentPlaceholders(
+                '',
+                language,
+                {} as ProjectsGroupsModel.LanguageMappingEntity
+            ),
+            ''
+        );
+    });
+
     test('Normalize branch name', () => {
         assert.strictEqual(PathUtil.normalizeBranchName('main|1>2'), 'main.1.2');
         assert.strictEqual(PathUtil.normalizeBranchName('dev/1'), 'dev.1');

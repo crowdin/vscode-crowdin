@@ -89,10 +89,10 @@ export class PathUtil {
             .replace(new RegExp(PathUtil.PATH_SEPARATOR_REGEX + '+', 'g'), PathUtil.PATH_SEPARATOR_REGEX)
             .replace(new RegExp('[\\\\/]+', 'g'), '/');
         let result = translationWithoutDoubleAsterisk
-            .replace(PathUtil.PLACEHOLDER_ORIGINAL_FILE_NAME, fileName)
-            .replace(PathUtil.PLACEHOLDER_FILE_NAME, fileNameWithoutExt)
-            .replace(PathUtil.PLACEHOLDER_FILE_EXTENTION, fileExt)
-            .replace(PathUtil.PLACEHOLDER_ORIGINAL_PATH, fileParent)
+            .replaceAll(PathUtil.PLACEHOLDER_ORIGINAL_FILE_NAME, () => fileName)
+            .replaceAll(PathUtil.PLACEHOLDER_FILE_NAME, () => fileNameWithoutExt)
+            .replaceAll(PathUtil.PLACEHOLDER_FILE_EXTENTION, () => fileExt)
+            .replaceAll(PathUtil.PLACEHOLDER_ORIGINAL_PATH, () => fileParent)
             .replace(new RegExp(PathUtil.PATH_SEPARATOR_REGEX + '+', 'g'), PathUtil.PATH_SEPARATOR_REGEX)
             .replace(new RegExp('[\\/]+', 'g'), '/');
         return result;
@@ -110,22 +110,24 @@ export class PathUtil {
         languageMapping: ProjectsGroupsModel.LanguageMappingEntity
     ): string {
         return str
-            .replace(PathUtil.PLACEHOLDER_LANGUAGE, languageMapping.name || language.name)
-            .replace(PathUtil.PLACEHOLDER_LOCALE, languageMapping.locale || language.locale)
-            .replace(
-                PathUtil.PLACEHOLDER_LOCALE_WITH_UNDERSCORE,
+            .replaceAll(PathUtil.PLACEHOLDER_LANGUAGE, () => languageMapping.name || language.name)
+            .replaceAll(PathUtil.PLACEHOLDER_LOCALE, () => languageMapping.locale || language.locale)
+            .replaceAll(PathUtil.PLACEHOLDER_LOCALE_WITH_UNDERSCORE, () =>
                 languageMapping.locale_with_underscore
                     ? languageMapping.locale_with_underscore
-                    : language.locale.replace('-', '_')
+                    : language.locale.replaceAll('-', '_')
             )
-            .replace(PathUtil.PLACEHOLDER_TWO_LETTERS_CODE, languageMapping.two_letters_code || language.twoLettersCode)
-            .replace(
+            .replaceAll(
+                PathUtil.PLACEHOLDER_TWO_LETTERS_CODE,
+                () => languageMapping.two_letters_code || language.twoLettersCode
+            )
+            .replaceAll(
                 PathUtil.PLACEHOLDER_THREE_LETTERS_CODE,
-                languageMapping.three_letters_code || language.threeLettersCode
+                () => languageMapping.three_letters_code || language.threeLettersCode
             )
-            .replace(PathUtil.PLACEHOLDER_ANDROID_CODE, languageMapping.android_code || language.androidCode)
-            .replace(PathUtil.PLACEHOLDER_OSX_LOCALE, languageMapping.osx_locale || language.osxLocale)
-            .replace(PathUtil.PLACEHOLDER_OSX_CODE, languageMapping.osx_code || language.osxCode);
+            .replaceAll(PathUtil.PLACEHOLDER_ANDROID_CODE, () => languageMapping.android_code || language.androidCode)
+            .replaceAll(PathUtil.PLACEHOLDER_OSX_LOCALE, () => languageMapping.osx_locale || language.osxLocale)
+            .replaceAll(PathUtil.PLACEHOLDER_OSX_CODE, () => languageMapping.osx_code || language.osxCode);
     }
 
     private static replaceBasePath(path1: string, basePath: string): string {
