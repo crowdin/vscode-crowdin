@@ -354,7 +354,7 @@
 		"@crowdin/crowdin-api-client": "^1.60.0",
 		"adm-zip": "^0.6.1",
 		"axios": "^1.22.0",
-		"glob": "^15.0.2",
+		"glob": "^15.0.14",
 		"yaml": "^2.9.1"
 	}
 }
